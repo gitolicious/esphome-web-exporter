@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-lint:
+    name: Python lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.2.2
+
+      - name: Set up Python
+        uses: actions/setup-python@v5.5.0
+        with:
+          python-version: "3.12"
+
+      - name: Install lint tools
+        run: pip install flake8 black
+
+      - name: Run flake8
+        run: flake8 components/web_exporter
+
+      - name: Run black --check
+        run: black --check components/web_exporter
+
+  esphome-compile:
+    name: Compile example.yaml
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.2.2
+
+      - name: Set up Python
+        uses: actions/setup-python@v5.5.0
+        with:
+          python-version: "3.12"
+
+      - name: Install ESPHome
+        run: pip install esphome
+
+      - name: Write secrets
+        run: |
+          cat > secrets.yaml <<EOF
+          wifi_ssid: "ci-network"
+          wifi_password: "ci-password"
+          EOF
+
+      - name: Compile example.yaml
+        run: esphome compile example.yaml

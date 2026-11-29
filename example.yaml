@@ -1,0 +1,49 @@
+# Minimal example for using the web_exporter external component.
+#
+# The web_server_base creates the shared HTTP server. Both web_server and
+# web_exporter must reference the same web_server_base ID.
+
+esphome:
+  name: web-exporter-example
+  friendly_name: Web Exporter Example
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+# Pull the component from GitHub.
+external_components:
+  - source:
+      type: git
+      url: https://github.com/gitolicious/esphome-web-exporter
+      ref: main
+    components: ["web_exporter"]
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+web_server_base:
+  id: ws_base
+
+web_server:
+  web_server_base_id: ws_base
+
+web_exporter:
+  id: web_exporter_id
+  web_server_base_id: ws_base
+
+# Some example entities to demonstrate the export.
+sensor:
+  - platform: uptime
+    name: Uptime
+    update_interval: 60s
+
+binary_sensor:
+  - platform: gpio
+    name: Button
+    pin:
+      number: GPIO0
+      inverted: true
+      mode: INPUT_PULLUP
